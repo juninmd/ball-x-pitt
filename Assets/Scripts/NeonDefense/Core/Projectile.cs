@@ -28,12 +28,13 @@ namespace NeonDefense.Core
                 return;
             }
 
-            Vector3 direction = (target.transform.position - transform.position).normalized;
-            transform.position += direction * speed * Time.deltaTime;
+            Vector3 targetPosition = target.transform.position;
+            transform.position = Vector3.MoveTowards(transform.position, targetPosition, speed * Time.deltaTime);
 
-            if (Vector3.Distance(transform.position, target.transform.position) < 0.2f)
+            if (Vector3.Distance(transform.position, targetPosition) <= 0.2f)
             {
                 HitTarget();
+                return;
             }
 
             lifeTimer += Time.deltaTime;
@@ -60,7 +61,7 @@ namespace NeonDefense.Core
             }
             else
             {
-                gameObject.SetActive(false);
+                Destroy(gameObject);
             }
         }
     }

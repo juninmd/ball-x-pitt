@@ -9,15 +9,13 @@ namespace BallXPitt.Strategies
 
         public void ApplyEffect(Ball ball, Collision2D collision)
         {
-            Rigidbody2D rb = ball.GetComponent<Rigidbody2D>();
+            if (ball == null || collision == null || collision.contactCount == 0) return;
+
+            Rigidbody2D rb = ball.Rb;
             if (rb != null)
             {
-                Vector2 normal = collision.contacts[0].normal;
-                Vector2 force = normal * bounceForce;
-
-                rb.AddForce(force, ForceMode2D.Impulse);
-
-                Debug.Log("BumperBounceEffect applied!");
+                Vector2 normal = collision.GetContact(0).normal;
+                rb.AddForce(normal * bounceForce, ForceMode2D.Impulse);
             }
         }
     }

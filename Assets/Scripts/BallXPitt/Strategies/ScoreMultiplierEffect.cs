@@ -13,7 +13,6 @@ namespace BallXPitt.Strategies
             if (ScoreManager.Instance != null)
             {
                 ScoreManager.Instance.ApplyMultiplier(multiplier);
-                Debug.Log($"ScoreMultiplierEffect applied! Multiplier: {multiplier}");
             }
         }
     }

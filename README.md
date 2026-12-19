@@ -9,13 +9,7 @@ Proteja seu núcleo contra ondas de inimigos neon em um ambiente cibernético.
 [![Build](https://img.shields.io/github/actions/workflow/status/juninmd/ball-x-pitt/validate.yml?branch=master&style=for-the-badge&label=build)](https://github.com/juninmd/ball-x-pitt/actions/workflows/validate.yml)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
-<br/>
-
-TODO(screenshot): tela principal da cena `Assets/Scenes/SampleScene.unity` para o hero da header (não capturada: Unity Editor não está instalado neste ambiente)
-
 </div>
-
-> Um jogo de defesa frenético construído em Unity.
 
 ## 📝 Descrição
 
@@ -35,7 +29,16 @@ TODO(screenshot): tela principal da cena `Assets/Scenes/SampleScene.unity` para 
 - **Engine**: [Unity 6000.3.6f1](https://unity.com/) (Unity 6)
 - **Render Pipeline**: URP (Universal Render Pipeline) 17.3.0
 - **Linguagem**: C#
-- **Input System**: New Unity Input System 1.18.0
+- **Input System**: New Unity Input System 1.18.0 (`activeInputHandler: 1`, somente Input System)
+
+## 🧱 Estrutura do Projeto
+
+- `Assets/Scripts/NeonDefense/`: jogo de defesa (Core, Enemies, Managers, ScriptableObjects, Strategies, Towers).
+- `Assets/Scripts/BallXPitt/`: módulo pachinko (Core, Factories, Managers, ScriptableObjects, Strategies).
+- `Assets/Tests/EditMode/`: testes EditMode (NUnit) no assembly `NeonDefense.Tests.EditMode`.
+- `Assets/Scenes/SampleScene.unity`: cena principal; `Assets/Settings/`: URP e assets de render.
+- `Packages/` e `ProjectSettings/`: manifesto de pacotes e configurações Unity.
+- `.github/workflows/`: `validate.yml` (PR/master), `security.yml`, `sast.yml`, `deploy.yml` (tags `v*`), `release-drafter.yml`.
 
 ## 🚀 Como Abrir o Projeto
 
@@ -73,9 +76,31 @@ flowchart LR
 - Estratégias de ataque ficam em classes separadas (`LaserAttackStrategy`, `MissileAttackStrategy`) atrás da interface `IAttackStrategy`.
 - Economia e vida não se referenciam diretamente: reagem a eventos em `GameEvents`.
 
+### 🎱 Módulo BallXPitt (pachinko)
+
+`LevelManager` inicia o nível com um `LevelConfig` (layout, `maxBalls`, `scoreToWin`, limites de spawn), escuta `GameEvents` e, no clique do mouse via Input System, chama `BallFactory.CreateBall`. Cada bola vem do `BallPool` e só consome uma tentativa quando o spawn retorna uma instância válida.
+
+```mermaid
+flowchart LR
+  LM[LevelManager.cs] -->|clique / Mouse.current| BF[BallFactory.cs]
+  BF -->|Get / ReturnToPool| BP[BallPool.cs]
+  BP --> B[Ball.cs]
+  B -->|colisão| ST[IEffectStrategy]
+  ST --> BBE[BumperBounceEffect]
+  ST --> DBE[DestroyBallEffect]
+  ST --> SME[ScoreMultiplierEffect]
+  B -->|OnScoreGained| SM[ScoreManager.cs]
+  BP -->|OnBallSpawned / OnBallDestroyed| LM
+```
+
+- `Ball.OnCollisionEnter2D` aplica o `IEffectStrategy` do objeto atingido e publica `OnScoreGained`; bolas abaixo de `y = -15` são devolvidas ao pool.
+- `BallPool` reutiliza bolas por `BallConfig` e também faz pool de VFX de colisão (`collisionVFXPrefab`).
+- `ScoreManager` aplica o multiplicador acumulado (limitado por `maxMultiplier`) e satura `TotalScore` em `int.MaxValue`.
+- Efeitos disponíveis: `BumperBounceEffect` (impulso na normal do contato), `DestroyBallEffect` (despawn imediato) e `ScoreMultiplierEffect` (multiplicador de pontuação).
+
 ## ⚙️ Configuração
 
-Cena, Managers, pools e ScriptableObjects (`EnemyConfig`, `TowerConfig`, `WaveConfig`) são montados no Editor. O passo a passo está em [SETUP.md](SETUP.md).
+Cena, Managers, pools e ScriptableObjects (`EnemyConfig`, `TowerConfig`, `WaveConfig`, `BallConfig`, `LevelConfig`) são montados no Editor. O passo a passo do módulo de defesa está em [SETUP.md](SETUP.md); `LevelManager` e `BallPool` precisam estar na cena para o módulo BallXPitt.
 
 ## 🧪 Desenvolvimento
 
@@ -90,6 +115,8 @@ Pelo Unity Editor (versão 6000.3.6f1):
 - **Abrir o projeto**: Unity Hub → Add → pasta do repositório.
 - **Rodar o jogo**: abra `Assets/Scenes/SampleScene.unity` e aperte Play.
 - **Testes EditMode**: Window → General → Test Runner → EditMode. Os testes atuais cobrem `EconomyManagerTests` e `PlayerHealthManagerTests` (em `Assets/Tests/EditMode`).
+- **Compilação/CI**: o repositório não expõe script CLI de build ou teste; a validação de compilação e os testes rodam no Unity Editor e no workflow `.github/workflows/validate.yml`.
+- **Input**: os scripts usam o New Input System (`Mouse.current` em `LevelManager` e `TowerPlacementManager`); o projeto está configurado com `activeInputHandler: 1` (Input System apenas).
 
 ### Builds e release
 
