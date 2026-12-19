@@ -48,8 +48,6 @@ namespace BallXPitt.Managers
             // Widen to long so a large score cannot wrap negative; saturate at int.MaxValue
             long finalPoints = (long)System.Math.Round(points * (double)currentMultiplier);
             TotalScore = (int)System.Math.Min(int.MaxValue, TotalScore + finalPoints);
-            Debug.Log($"ScoreManager: Gained {finalPoints} points. Total Score: {TotalScore}");
-
         }
 
         public void ApplyMultiplier(float multiplier)
@@ -57,7 +55,6 @@ namespace BallXPitt.Managers
             // NaN, zero or negative values would wipe or invert the score
             if (float.IsNaN(multiplier) || multiplier <= 0f) return;
             currentMultiplier = Mathf.Min(currentMultiplier * multiplier, maxMultiplier);
-            Debug.Log($"ScoreManager: Multiplier applied. Current Multiplier: {currentMultiplier}");
         }
     }
 }

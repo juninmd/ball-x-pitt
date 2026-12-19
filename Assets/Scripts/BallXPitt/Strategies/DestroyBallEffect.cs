@@ -7,8 +7,10 @@ namespace BallXPitt.Strategies
     {
         public void ApplyEffect(Ball ball, Collision2D collision)
         {
-            ball.Despawn();
-            Debug.Log("DestroyBallEffect applied!");
+            if (ball != null)
+            {
+                ball.Despawn();
+            }
         }
     }
 }

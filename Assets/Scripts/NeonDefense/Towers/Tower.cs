@@ -17,12 +17,24 @@ namespace NeonDefense.Towers
         private Enemy currentTarget;
         private float fireCooldown;
         private Collider[] hitColliders = new Collider[20];
+        private WaitForSeconds targetRefreshDelay;
+        private Coroutine updateTargetRoutine;
+
+        private void Awake()
+        {
+            targetRefreshDelay = new WaitForSeconds(0.2f);
+        }
 
         public void Initialize(TowerConfig towerConfig, IAttackStrategy strategy)
         {
             this.attackStrategy = strategy;
             this.config = towerConfig;
-            StartCoroutine(UpdateTarget());
+            if (config == null)
+            {
+                Debug.LogError("Tower.Initialize: TowerConfig is null.", this);
+                return;
+            }
+            StartUpdateTarget();
         }
 
         private void Start()
@@ -39,7 +51,15 @@ namespace NeonDefense.Towers
                         attackStrategy = new MissileAttackStrategy();
                         break;
                 }
-                StartCoroutine(UpdateTarget());
+                StartUpdateTarget();
+            }
+        }
+
+        private void StartUpdateTarget()
+        {
+            if (updateTargetRoutine == null)
+            {
+                updateTargetRoutine = StartCoroutine(UpdateTarget());
             }
         }
 
@@ -56,9 +76,10 @@ namespace NeonDefense.Towers
                 currentTarget = null;
             }
 
-            if (currentTarget != null && fireCooldown <= 0f && attackStrategy != null && config != null)
+            if (currentTarget != null && fireCooldown <= 0f && attackStrategy != null && config != null && config.fireRate > 0f)
             {
-                attackStrategy.Attack(currentTarget, firePoint, config);
+                Transform origin = firePoint != null ? firePoint : transform;
+                attackStrategy.Attack(currentTarget, origin, config);
                 fireCooldown = 1f / config.fireRate;
             }
         }
@@ -68,12 +89,13 @@ namespace NeonDefense.Towers
             while (true)
             {
                 FindTarget();
-                yield return new WaitForSeconds(0.2f); // Optimized target acquisition
+                yield return targetRefreshDelay ?? (targetRefreshDelay = new WaitForSeconds(0.2f));
             }
         }
 
         private void FindTarget()
         {
+            if (config == null) return;
             if (currentTarget != null && currentTarget.gameObject.activeInHierarchy && Vector3.Distance(transform.position, currentTarget.transform.position) <= config.range)
             {
                 return; // Current target is still valid
