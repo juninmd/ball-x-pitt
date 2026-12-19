@@ -25,6 +25,7 @@ namespace NeonDefense.ScriptableObjects
         [Range(1, 1000)]
         public int damage = 10;
 
+        [Min(0)]
         public int cost = 100;
     }
 }

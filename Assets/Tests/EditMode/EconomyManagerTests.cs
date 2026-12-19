@@ -56,6 +56,30 @@ public class EconomyManagerTests
     }
 
     [Test]
+    public void SpendBits_Negative_Fails_WithoutChangingBits()
+    {
+        FieldInfo currentBitsField = typeof(EconomyManager).GetField("currentBits", BindingFlags.NonPublic | BindingFlags.Instance);
+        currentBitsField.SetValue(manager, 100);
+
+        bool success = manager.SpendBits(-50);
+
+        Assert.IsFalse(success);
+        Assert.AreEqual(100, manager.CurrentBits);
+    }
+
+    [Test]
+    public void SpendBits_Zero_Succeeds_WithoutChangingBits()
+    {
+        FieldInfo currentBitsField = typeof(EconomyManager).GetField("currentBits", BindingFlags.NonPublic | BindingFlags.Instance);
+        currentBitsField.SetValue(manager, 100);
+
+        bool success = manager.SpendBits(0);
+
+        Assert.IsTrue(success);
+        Assert.AreEqual(100, manager.CurrentBits);
+    }
+
+    [Test]
     public void OnEnemyKilled_AddsBits()
     {
         // We need to simulate the event.
