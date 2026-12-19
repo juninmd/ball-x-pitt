@@ -15,5 +15,11 @@ namespace BallXPitt.ScriptableObjects
 
         [Header("Gameplay")]
         public int baseScore = 100;
+
+        private void OnValidate()
+        {
+            mass = Mathf.Max(0.01f, mass);
+            baseScore = Mathf.Max(0, baseScore);
+        }
     }
 }

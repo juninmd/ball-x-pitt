@@ -75,6 +75,17 @@ namespace NeonDefense.Managers
         /// <returns>True if purchase was successful, false otherwise.</returns>
         public bool SpendBits(int amount)
         {
+            if (amount < 0)
+            {
+                Debug.LogWarning($"EconomyManager: Invalid negative spend amount {amount}.");
+                return false;
+            }
+
+            if (amount == 0)
+            {
+                return true;
+            }
+
             if (currentBits >= amount)
             {
                 currentBits -= amount;

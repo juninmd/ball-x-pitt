@@ -33,53 +33,79 @@ namespace NeonDefense.Managers
 
         private void Start()
         {
+            if (!ValidateSetup()) { enabled = false; return; }
             if (autoStart && waves.Count > 0)
             {
                 StartCoroutine(StartWaveCoroutine());
             }
         }
 
+        private bool ValidateSetup()
+        {
+            if (waves == null) return Fail("Waves list is not assigned.");
+            if (spawnPoint == null) return Fail("spawnPoint is not assigned.");
+            if (waypoints == null || waypoints.Count == 0) return Fail("At least one waypoint is required.");
+            return true;
+        }
+
+        private bool Fail(string message)
+        {
+            Debug.LogError($"WaveManager: {message}", this);
+            return false;
+        }
+
         private IEnumerator StartWaveCoroutine()
         {
             if (currentWaveIndex >= waves.Count) yield break;
-
             GameEvents.OnWaveStart?.Invoke(currentWaveIndex);
             isSpawning = true;
-
             WaveConfig currentWave = waves[currentWaveIndex];
 
-            foreach (EnemyGroup group in currentWave.enemyGroups)
+            if (currentWave == null || currentWave.enemyGroups == null)
             {
-                for (int i = 0; i < group.count; i++)
-                {
-                    SpawnEnemy(group.enemyConfig);
-
-                    if (group.spawnRate <= 0f)
-                    {
-                        yield return null; // Prevents division by zero or infinite loops
-                    }
-                    else
-                    {
-                        yield return new WaitForSeconds(group.spawnRate);
-                    }
-                }
-
-                yield return new WaitForSeconds(currentWave.timeBetweenGroups);
+                Debug.LogError($"WaveManager: Wave {currentWaveIndex} is missing enemy groups; skipping wave.", this);
             }
-
+            else
+            {
+                foreach (EnemyGroup group in currentWave.enemyGroups)
+                {
+                    if (group.enemyConfig == null || group.enemyConfig.prefab == null)
+                    {
+                        Debug.LogError($"WaveManager: Wave {currentWaveIndex} has an enemy group without EnemyConfig or prefab; skipping group.", this);
+                        continue;
+                    }
+                    bool groupFailed = false;
+                    for (int i = 0; i < group.count; i++)
+                    {
+                        if (!SpawnEnemy(group.enemyConfig))
+                        {
+                            groupFailed = true;
+                            break;
+                        }
+                        if (group.spawnRate <= 0f) yield return null;
+                        else yield return new WaitForSeconds(group.spawnRate);
+                    }
+                    if (!groupFailed) yield return new WaitForSeconds(currentWave.timeBetweenGroups);
+                }
+            }
             isSpawning = false;
             CheckWaveEndAndTriggerEvent();
         }
 
-        private void SpawnEnemy(EnemyConfig config)
+        private bool SpawnEnemy(EnemyConfig config)
         {
+            if (EnemyPool.Instance == null)
+            {
+                Debug.LogError("WaveManager: EnemyPool.Instance is not available; skipping spawn.", this);
+                return false;
+            }
             Enemy newEnemy = EnemyPool.Instance.Get(config.prefab);
+            if (newEnemy == null) return false;
             newEnemy.transform.position = spawnPoint.position;
             newEnemy.transform.rotation = spawnPoint.rotation;
-
             newEnemy.Initialize(config, waypoints);
-
             activeEnemies++;
+            return true;
         }
 
         private void HandleEnemyKilled(Enemy enemy)

@@ -25,6 +25,13 @@ namespace NeonDefense.Enemies
 
         public void Initialize(EnemyConfig config, List<Transform> path)
         {
+            if (config == null)
+            {
+                Debug.LogError("Enemy.Initialize: EnemyConfig is null.", this);
+                gameObject.SetActive(false);
+                return;
+            }
+
             this.config = config;
             this.health = config.health;
             this.speed = config.speed;

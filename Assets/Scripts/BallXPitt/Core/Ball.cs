@@ -12,6 +12,8 @@ namespace BallXPitt.Core
         public Rigidbody2D Rb { get; private set; }
         public BallConfig Config { get; private set; }
 
+        private bool _inPlay;
+
         private void Awake()
         {
             Rb = GetComponent<Rigidbody2D>();
@@ -60,8 +62,21 @@ namespace BallXPitt.Core
             }
         }
 
+        public void NotifySpawned()
+        {
+            if (_inPlay) return;
+            _inPlay = true;
+            GameEvents.OnBallSpawned?.Invoke(this);
+        }
+
         public void Despawn()
         {
+            if (_inPlay)
+            {
+                _inPlay = false;
+                GameEvents.OnBallDestroyed?.Invoke(this);
+            }
+
             if (BallPool.Instance != null && Config != null)
             {
                 BallPool.Instance.ReturnToPool(this, Config);
@@ -70,16 +85,6 @@ namespace BallXPitt.Core
             {
                 gameObject.SetActive(false);
             }
-        }
-
-        private void OnDisable()
-        {
-            GameEvents.OnBallDestroyed?.Invoke(this);
-        }
-
-        private void OnEnable()
-        {
-            GameEvents.OnBallSpawned?.Invoke(this);
         }
     }
 }

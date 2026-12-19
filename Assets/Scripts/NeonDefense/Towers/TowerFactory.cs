@@ -23,19 +23,9 @@ namespace NeonDefense.Towers
                  return null;
             }
 
-            GameObject instance = Instantiate(config.prefab, position, Quaternion.identity);
-            Tower tower = instance.GetComponent<Tower>();
-
-            if (tower != null)
-            {
-                IAttackStrategy strategy = CreateStrategy(config.attackStrategyType);
-                tower.Initialize(config, strategy);
-            }
-            else
-            {
-                Debug.LogError($"Prefab {config.prefab.name} does not have a Tower component!");
-            }
-
+            Tower tower = Instantiate(config.prefab, position, Quaternion.identity);
+            IAttackStrategy strategy = CreateStrategy(config.attackStrategyType);
+            tower.Initialize(config, strategy);
             return tower;
         }
 

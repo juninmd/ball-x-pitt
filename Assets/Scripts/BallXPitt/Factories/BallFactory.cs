@@ -19,6 +19,7 @@ namespace BallXPitt.Factories
             {
                 ball.transform.position = position;
                 ball.gameObject.SetActive(true);
+                ball.NotifySpawned();
             }
             return ball;
         }

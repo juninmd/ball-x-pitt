@@ -1,4 +1,5 @@
 // Ball-x-Pitt System - Updated for Release Workflow (Code generated and updated)
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using BallXPitt.Core;
@@ -14,9 +15,14 @@ namespace BallXPitt.Managers
         [SerializeField] private LevelConfig currentLevelConfig;
         [SerializeField] private BallConfig defaultBallConfig;
 
+        private readonly HashSet<Ball> _activeBallSet = new HashSet<Ball>();
         private int _ballsRemaining;
         private int _activeBalls;
         private bool _levelActive;
+        private GameObject _layoutInstance;
+
+        public int ActiveBalls => _activeBalls;
+        public int BallsRemaining => _ballsRemaining;
 
         private void Awake()
         {
@@ -49,18 +55,30 @@ namespace BallXPitt.Managers
                 return;
             }
 
+            _levelActive = false;
+            if (_activeBallSet.Count > 0)
+            {
+                Ball[] activeBalls = new Ball[_activeBallSet.Count];
+                _activeBallSet.CopyTo(activeBalls);
+                foreach (Ball ball in activeBalls)
+                {
+                    if (ball != null)
+                    {
+                        ball.Despawn();
+                    }
+                }
+            }
+            _activeBallSet.Clear();
             _ballsRemaining = currentLevelConfig.maxBalls;
             _activeBalls = 0;
             _levelActive = true;
-
-
+            if (_layoutInstance != null) Destroy(_layoutInstance);
             if (currentLevelConfig.layoutPrefab != null)
             {
-
-                Instantiate(currentLevelConfig.layoutPrefab, Vector3.zero, Quaternion.identity);
+                _layoutInstance = Instantiate(currentLevelConfig.layoutPrefab, Vector3.zero, Quaternion.identity);
             }
 
-            GameEvents.OnLevelStarted?.Invoke(1);
+            GameEvents.OnLevelStarted?.Invoke(currentLevelConfig.levelIndex);
         }
 
         private void Update()
@@ -85,12 +103,20 @@ namespace BallXPitt.Managers
 
         private void HandleBallSpawned(Ball ball)
         {
-            _activeBalls++;
+            if (!_levelActive || ball == null) return;
+            if (_activeBallSet.Add(ball))
+            {
+                _activeBalls++;
+            }
         }
 
         private void HandleBallDestroyed(Ball ball)
         {
-            _activeBalls--;
+            if (!_levelActive || ball == null) return;
+            if (_activeBallSet.Remove(ball))
+            {
+                _activeBalls--;
+            }
             CheckLevelCompletion();
         }
 

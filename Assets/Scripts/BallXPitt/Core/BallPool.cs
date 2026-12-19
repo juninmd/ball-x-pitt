@@ -10,6 +10,7 @@ namespace BallXPitt.Core
         public static BallPool Instance { get; private set; }
 
         private Dictionary<int, Queue<Ball>> _ballPools = new Dictionary<int, Queue<Ball>>();
+        private readonly HashSet<Ball> _pooledBalls = new HashSet<Ball>();
         private Dictionary<int, Queue<ParticleSystem>> _vfxPools = new Dictionary<int, Queue<ParticleSystem>>();
 
         private struct ActiveVFXInfo
@@ -46,6 +47,10 @@ namespace BallXPitt.Core
             while (_ballPools[key].Count > 0 && ball == null)
             {
                 ball = _ballPools[key].Dequeue();
+                if (ball != null)
+                {
+                    _pooledBalls.Remove(ball);
+                }
             }
 
             if (ball == null)
@@ -75,7 +80,7 @@ namespace BallXPitt.Core
 
         public void ReturnToPool(Ball ball, BallConfig config)
         {
-            if (ball == null || config == null) return;
+            if (ball == null || config == null || !_pooledBalls.Add(ball)) return;
 
             int key = config.GetInstanceID();
             if (!_ballPools.ContainsKey(key))
