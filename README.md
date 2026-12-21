@@ -38,7 +38,7 @@ Proteja seu núcleo contra ondas de inimigos neon em um ambiente cibernético.
 - `Assets/Tests/EditMode/`: testes EditMode (NUnit) no assembly `NeonDefense.Tests.EditMode`.
 - `Assets/Scenes/SampleScene.unity`: cena principal; `Assets/Settings/`: URP e assets de render.
 - `Packages/` e `ProjectSettings/`: manifesto de pacotes e configurações Unity.
-- `.github/workflows/`: `validate.yml` (PR/master), `security.yml`, `sast.yml`, `deploy.yml` (tags `v*`), `release-drafter.yml`.
+- `.github/workflows/`: `validate.yml` (PR/master), `security.yml`, `sast.yml`, `comments-scan.yml` (guardrails via `juninmd/base-actions@main`), `deploy.yml` (tags `v*`), `release-drafter.yml`.
 
 ## 🚀 Como Abrir o Projeto
 
@@ -98,6 +98,17 @@ flowchart LR
 - `ScoreManager` aplica o multiplicador acumulado (limitado por `maxMultiplier`) e satura `TotalScore` em `int.MaxValue`.
 - Efeitos disponíveis: `BumperBounceEffect` (impulso na normal do contato), `DestroyBallEffect` (despawn imediato) e `ScoreMultiplierEffect` (multiplicador de pontuação).
 
+## 🔐 CI e Guardrails
+
+Os workflows em `.github/workflows/` usam os reusable workflows do `juninmd/base-actions@main` para validação de PR, varredura de segredos no histórico, SAST e varredura de segredos em issues/PRs/comentários. Ações de terceiros ficam fixadas por commit SHA completo, todos os workflows declaram `permissions` no topo, jobs com runner têm `timeout-minutes` e fluxos de PR usam `concurrency`.
+
+- `validate.yml`: PR Validation em `pull_request` e push em `main`/`master`.
+- `security.yml`: Security Scan em push em `main`/`master`.
+- `sast.yml`: SAST em push em `main`/`master` e `workflow_dispatch`.
+- `comments-scan.yml`: Comments Scan em issues, PRs, reviews e agenda semanal.
+
+![Guardrails base-actions](docs/evidence/base-actions-guardrails.png)
+
 ## ⚙️ Configuração
 
 Cena, Managers, pools e ScriptableObjects (`EnemyConfig`, `TowerConfig`, `WaveConfig`, `BallConfig`, `LevelConfig`) são montados no Editor. O passo a passo do módulo de defesa está em [SETUP.md](SETUP.md); `LevelManager` e `BallPool` precisam estar na cena para o módulo BallXPitt.
@@ -114,7 +125,7 @@ Pelo Unity Editor (versão 6000.3.6f1):
 
 - **Abrir o projeto**: Unity Hub → Add → pasta do repositório.
 - **Rodar o jogo**: abra `Assets/Scenes/SampleScene.unity` e aperte Play.
-- **Testes EditMode**: Window → General → Test Runner → EditMode. Os testes atuais cobrem `EconomyManagerTests` e `PlayerHealthManagerTests` (em `Assets/Tests/EditMode`).
+- **Testes EditMode**: Window → General → Test Runner → EditMode. Os testes atuais cobrem `EconomyManagerTests`, `PlayerHealthManagerTests` e `LevelConfigTests` (em `Assets/Tests/EditMode`).
 - **Compilação/CI**: o repositório não expõe script CLI de build ou teste; a validação de compilação e os testes rodam no Unity Editor e no workflow `.github/workflows/validate.yml`.
 - **Input**: os scripts usam o New Input System (`Mouse.current` em `LevelManager` e `TowerPlacementManager`); o projeto está configurado com `activeInputHandler: 1` (Input System apenas).
 
@@ -130,7 +141,7 @@ Veja [CONTRIBUTING.md](CONTRIBUTING.md) para o estilo de código C# e o fluxo de
 ## ⚠️ Limitações conhecidas
 
 - Não há build publicado ainda: as releases atuais estão em rascunho (Draft).
-- Os testes automatizados cobrem apenas `EconomyManager` e `PlayerHealthManager`.
+- Os testes automatizados cobrem apenas `EconomyManager`, `PlayerHealthManager` e `LevelConfig`.
 - Física e pooling precisam de smoke test manual no Unity; o motivo está em [LIMITATIONS.md](LIMITATIONS.md).
 - Port mobile, níveis extras e outras fases são planejamento, não código: veja [ROADMAP.md](ROADMAP.md).
 
