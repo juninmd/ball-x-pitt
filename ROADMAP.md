@@ -1,10 +1,10 @@
 # 🗺️ ROADMAP.md - Ball-x-Pitt Evolution
 
-## 🏁 Phase 1: Core Physics ✅
+## 🏁 Phase 1: Core Physics
 - [x] Initial Unity project scaffolding.
 - [x] Basic ball physics and collision logic.
-- [x] HUD and main menu prototype.
-- [x] Initial verification report.
+- [ ] HUD and main menu prototype.
+- [ ] Playable scene and prefabs in the repository.
 
 ## 🚧 Phase 2: Game Expansion (Current)
 - [ ] **Level Design**: Implement 5 new physics-based levels.

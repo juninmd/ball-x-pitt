@@ -12,9 +12,9 @@ Ball-x-Pitt: a Unity 6 game (Universal Render Pipeline). The code lives under th
 ## Commands
 
 - Open the project with Unity Editor `6000.3.6f1`. The repo has no CLI build or test script.
-- Setup for a new machine: `SETUP.md`.
+- Scene setup, starting values and release secrets: `docs/setup.md`. The repo ships no prefabs and `SampleScene` only has a camera and a light.
 - Release: push a tag `v*`. `deploy.yml` runs on tags only and uses the `UNITY_LICENSE` secret.
-- Validation criteria: `VERIFICATION_REPORT.md`. Every major change must meet them.
+- Tests: Window > General > Test Runner > EditMode, inside the editor. Say in the PR when nobody ran them.
 
 ## Structure
 
@@ -29,7 +29,7 @@ Ball-x-Pitt: a Unity 6 game (Universal Render Pipeline). The code lives under th
 - Zero mocks. Use real physics and real game data for tests wherever possible.
 - Strict typing. Avoid `object` and untyped containers. Use typed interfaces and classes.
 - Plan, Act, Validate for every new game mechanic.
-- Use `SETUP.md` to onboard new developers.
+- One setup guide only: when you rename an inspector field or a `CreateAssetMenu` entry, update `docs/setup.md` in the same PR.
 
 ## Gotchas
 

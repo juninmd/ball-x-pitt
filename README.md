@@ -13,7 +13,9 @@ Proteja seu núcleo contra ondas de inimigos neon em um ambiente cibernético.
 
 ## 📝 Descrição
 
-**Ball-X-Pitt** (também conhecido como Neon Defense) é um jogo de ação e defesa onde você deve proteger seu núcleo contra ondas de inimigos neon em um ambiente cibernético. O jogo utiliza o sistema de renderização Universal Render Pipeline (URP) da Unity para visuais vibrantes e performance otimizada.
+**Ball-X-Pitt** (também conhecido como Neon Defense) é um jogo de ação e defesa onde você deve proteger seu núcleo contra ondas de inimigos neon em um ambiente cibernético. O jogo utiliza o Universal Render Pipeline (URP) da Unity.
+
+> **Estado atual:** o repositório tem os scripts dos dois modos (defesa de torres e pachinko) e testes, mas ainda não tem prefabs nem uma cena jogável. A `SampleScene` traz só a câmera e uma luz. O passo a passo para montar uma está em [docs/setup.md](docs/setup.md).
 
 ## ✨ Funcionalidades
 
@@ -36,7 +38,7 @@ Proteja seu núcleo contra ondas de inimigos neon em um ambiente cibernético.
 - `Assets/Scripts/NeonDefense/`: jogo de defesa (Core, Enemies, Managers, ScriptableObjects, Strategies, Towers).
 - `Assets/Scripts/BallXPitt/`: módulo pachinko (Core, Factories, Managers, ScriptableObjects, Strategies).
 - `Assets/Tests/EditMode/`: testes EditMode (NUnit) no assembly `NeonDefense.Tests.EditMode`.
-- `Assets/Scenes/SampleScene.unity`: cena principal; `Assets/Settings/`: URP e assets de render.
+- `Assets/Scenes/SampleScene.unity`: cena inicial, só com câmera e luz; `Assets/Settings/`: URP e assets de render.
 - `Packages/` e `ProjectSettings/`: manifesto de pacotes e configurações Unity.
 - `.github/workflows/`: `validate.yml` (PR/master), `security.yml`, `sast.yml`, `comments-scan.yml` (guardrails via `juninmd/base-actions@main`), `deploy.yml` (tags `v*`), `release-drafter.yml`.
 
@@ -49,7 +51,7 @@ Proteja seu núcleo contra ondas de inimigos neon em um ambiente cibernético.
    ```
 3. No Unity Hub, clique em **Add** e selecione a pasta do projeto.
 4. Selecione a versão do Unity indicada em `ProjectSettings/ProjectVersion.txt` (6000.3.6f1).
-5. Abra a cena principal em `Assets/Scenes/SampleScene.unity`.
+5. Monte a cena seguindo [docs/setup.md](docs/setup.md).
 
 ## 🧭 Como Funciona
 
@@ -111,7 +113,7 @@ Os workflows em `.github/workflows/` usam os reusable workflows do `juninmd/base
 
 ## ⚙️ Configuração
 
-Cena, Managers, pools e ScriptableObjects (`EnemyConfig`, `TowerConfig`, `WaveConfig`, `BallConfig`, `LevelConfig`) são montados no Editor. O passo a passo do módulo de defesa está em [SETUP.md](SETUP.md); `LevelManager` e `BallPool` precisam estar na cena para o módulo BallXPitt.
+Cena, Managers, pools e ScriptableObjects (`EnemyConfig`, `TowerConfig`, `WaveConfig`, `BallConfig`, `LevelConfig`) são montados no Editor. O passo a passo dos dois módulos, os valores para começar e os problemas comuns estão em [docs/setup.md](docs/setup.md).
 
 ## 🧪 Desenvolvimento
 
@@ -124,7 +126,7 @@ git clone https://github.com/juninmd/ball-x-pitt.git   # baixa o código-fonte
 Pelo Unity Editor (versão 6000.3.6f1):
 
 - **Abrir o projeto**: Unity Hub → Add → pasta do repositório.
-- **Rodar o jogo**: abra `Assets/Scenes/SampleScene.unity` e aperte Play.
+- **Rodar o jogo**: monte a cena com [docs/setup.md](docs/setup.md) e aperte Play.
 - **Testes EditMode**: Window → General → Test Runner → EditMode. Os testes atuais cobrem `EconomyManagerTests`, `PlayerHealthManagerTests` e `LevelConfigTests` (em `Assets/Tests/EditMode`).
 - **Compilação/CI**: o repositório não expõe script CLI de build ou teste; a validação de compilação e os testes rodam no Unity Editor e no workflow `.github/workflows/validate.yml`.
 - **Input**: os scripts usam o New Input System (`Mouse.current` em `LevelManager` e `TowerPlacementManager`); o projeto está configurado com `activeInputHandler: 1` (Input System apenas).
@@ -132,7 +134,7 @@ Pelo Unity Editor (versão 6000.3.6f1):
 ### Builds e release
 
 - O workflow `.github/workflows/deploy.yml` roda ao criar tag `v*`: gera builds de `StandaloneWindows64` e `WebGL` com `game-ci/unity-builder` e cria a release com os dois zips.
-- Secrets exigidos no GitHub: `UNITY_LICENSE`, `UNITY_EMAIL` e `UNITY_PASSWORD` (detalhes em [SETUP.md](SETUP.md)).
+- Secrets exigidos no GitHub: `UNITY_LICENSE`, `UNITY_EMAIL` e `UNITY_PASSWORD` (detalhes em [docs/setup.md](docs/setup.md#gerar-builds-pelo-github)).
 
 ## 🤝 Contribuição
 
@@ -140,6 +142,8 @@ Veja [CONTRIBUTING.md](CONTRIBUTING.md) para o estilo de código C# e o fluxo de
 
 ## ⚠️ Limitações conhecidas
 
+- Não há cena jogável nem prefabs no repositório: eles são montados no editor.
+- As ondas só começam com **Auto Start** marcado no `WaveManager`.
 - Não há build publicado ainda: as releases atuais estão em rascunho (Draft).
 - Os testes automatizados cobrem apenas `EconomyManager`, `PlayerHealthManager` e `LevelConfig`.
 - Física e pooling precisam de smoke test manual no Unity; o motivo está em [LIMITATIONS.md](LIMITATIONS.md).
