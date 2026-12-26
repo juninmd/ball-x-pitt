@@ -38,11 +38,21 @@ namespace NeonDefense.Managers
         private void OnEnable()
         {
             GameEvents.OnGameOver += HandleGameOver;
+            SceneManager.sceneLoaded += HandleSceneLoaded;
         }
 
         private void OnDisable()
         {
             GameEvents.OnGameOver -= HandleGameOver;
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+        }
+
+        // This object outlives the reload, so Start() does not run again to leave the GameOver state.
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (mode != LoadSceneMode.Single) return;
+            CancelInvoke(nameof(RestartLevel));
+            CurrentState = GameState.Playing;
         }
 
         private void HandleGameOver()
@@ -58,9 +68,6 @@ namespace NeonDefense.Managers
         {
             // Simple restart logic
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-            // In a real scenario, we might want to reset static events or ensure clean state
-            // But Scene reload usually handles most cleanup if Managers are set up right
-            // Note: DontDestroyOnLoad might cause duplication if not handled in Awake (which it is)
         }
     }
 }
